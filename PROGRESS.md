@@ -2,8 +2,8 @@
 
 ## Current status
 - Stage: 1
-- Step: 1.1 Project Setup & Foundations
-- Today's goal: Setup environment, establish git repository, configure secrets and documentation
+- Step: 1.1 Complete -> Starting 1.2
+- Today's goal: ynthetic dataset and answer key design
 
 ## Done so far
 - [ ] Stage 1: corpus generated
@@ -29,6 +29,11 @@
 - What broke and how I fixed it: 
 - Still unclear: 
 - Next step: Answer diagnostic questions & complete Step 1.1 verification.
+### 2026-11-28
+- Built: Installed Python 3.15, created .venv sandbox, configured .gitignore, and initialized Git repo.
+- Learned (in my own words): A venv keeps project libraries isolated so they don't break my computer's global Python. .gitignore tells Git to ignore heavy or secret folders like .venv.
+- What broke and how I fixed it: PowerShell blocked Activate.ps1 with an ExecutionPolicy error. Fixed it for this terminal using: Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process.
+Next step: Step 1.2 - Generate synthetic campus documents and 40-question answer key.
 
 ## My glossary
 - virtual environment = 
