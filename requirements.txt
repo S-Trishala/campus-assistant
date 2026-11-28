@@ -1,0 +1,2 @@
+# Campus Assistant Dependencies
+# Pin versions as we install and verify each component
