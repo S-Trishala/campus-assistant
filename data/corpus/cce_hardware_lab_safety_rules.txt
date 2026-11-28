@@ -1,0 +1,14 @@
+SHYAMA INSTITUTE OF TECHNOLOGY
+DEPARTMENT OF COMPUTER AND COMMUNICATION ENGINEERING
+LABORATORY CODE OF PRACTICE & SAFETY PROTOCOL: CCE HARDWARE & EMBEDDED LABS
+
+1. Mandatory Attendance Threshold (Special Departmental Rule):
+While general institute theory courses enforce an 80% attendance requirement, all laboratory practical courses conducted within the CCE Department (including CCE-205L, CCE-209L, and CCE-305L) strictly enforce a mandatory attendance minimum of 85%. No student with less than 85% lab attendance shall be allowed to sit for the practical end-semester exam.
+
+2. Attire and Footwear:
+Students must wear formal lab coats and fully enclosed leather or canvas shoes. Sandals, open slippers, and shorts are strictly forbidden in the hardware laboratory.
+
+3. Component Breakage & Penalty Policy:
+- Damage to digital multimeter probe: INR 200 replacement fine.
+- Blown development board (STM32 / Arduino / FPGA board) due to reverse polarity: INR 2,200 fine.
+- Missing jumper wire or passive component: INR 50 per instance.

@@ -48,3 +48,4 @@ Next step: Step 1.2 - Generate synthetic campus documents and 40-question answer
 - reranking = 
 - function calling = 
 - agent loop = 
+- corpus=

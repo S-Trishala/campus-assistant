@@ -1,0 +1,17 @@
+SHYAMA INSTITUTE OF TECHNOLOGY
+DEPARTMENT OF COMPUTER AND COMMUNICATION ENGINEERING (CCE)
+CURRICULUM SPECIFICATIONS: B.TECH (CCE) - 2ND YEAR (SEMESTER III & IV)
+
+Semester III Courses:
+- Course Code: CCE-201 | Data Structures and Algorithms | 4 Credits | Prerequisite: CCE-101 (Programming in C)
+- Course Code: CCE-202 | Digital Logic & Circuit Design | 3 Credits | Prerequisite: None
+- Course Code: CCE-203 | Signals and Systems | 4 Credits | Prerequisite: MAT-102 (Engineering Mathematics II)
+- Course Code: CCE-204 | Computer Organization and Architecture | 3 Credits | Prerequisite: None
+- Course Code: CCE-205L | Data Structures Lab | 1.5 Credits | Corequisite: CCE-201
+
+Semester IV Courses:
+- Course Code: CCE-206 | Microprocessors and Microcontrollers | 4 Credits | Prerequisite: CCE-204
+- Course Code: CCE-207 | Communication Theory | 4 Credits | Prerequisite: CCE-203
+- Course Code: CCE-208 | Database Management Systems | 3 Credits | Prerequisite: None
+- Course Code: CCE-209L | Microprocessor Lab | 1.5 Credits | Corequisite: CCE-206
+- Course Code: CCE-210L | DBMS Lab | 1.5 Credits | Corequisite: CCE-208
