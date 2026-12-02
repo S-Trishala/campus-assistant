@@ -11,30 +11,23 @@ def get_or_create_vector_store():
     collection = client.get_or_create_collection(name=COLLECTION_NAME)
     return collection
 
-def ingest_corpus(corpus_dir: str):
-    """Chunks all documents in corpus_dir and populates the vector store."""
+def ingest_corpus(corpus_dir: str, chunk_size: int = 400, overlap: int = 80):
+    """Chunks all documents in corpus_dir and rebuilds the vector store."""
+    client = chromadb.PersistentClient(path=DB_DIR)
+    try:
+        client.delete_collection(COLLECTION_NAME)
+    except Exception:
+        pass
     collection = get_or_create_vector_store()
-    
-    # 1. Get all chunks with metadata
-    chunks = chunk_corpus(corpus_dir, chunk_size=400, overlap=80)
-    print(f"Preparing to embed and store {len(chunks)} chunks into ChromaDB...")
-    
-    # 2. Unpack into parallel lists required by ChromaDB
+    chunks = chunk_corpus(corpus_dir, chunk_size=chunk_size, overlap=overlap)
     ids = [c["id"] for c in chunks]
     documents = [c["text"] for c in chunks]
     metadatas = [{"source": c["source"]} for c in chunks]
-    
-    # 3. Add to collection
-    collection.add(
-        ids=ids,
-        documents=documents,
-        metadatas=metadatas
-    )
+    collection.add(ids=ids, documents=documents, metadatas=metadatas)
     print(f"Success! {collection.count()} chunks are now indexed in '{COLLECTION_NAME}'.")
-
 if __name__ == "__main__":
     corpus_folder = os.path.join("data", "corpus")
-    ingest_corpus(corpus_folder)
+    ingest_corpus(corpus_folder, chunk_size=800, overlap=150)
     
     # Quick sanity check query
     col = get_or_create_vector_store()
