@@ -25,10 +25,47 @@ def retrieve_top_k(query: str, k: int = 3) -> list[dict]:
         scored.append({"score": score, "source": data["metadatas"][i]["source"], "text": data["documents"][i]})
     scored.sort(key=lambda x: x["score"], reverse=True)
     return scored[:k]
-    
+def keyword_score(query, text):
+    stopwords = {"what", "is", "the", "a", "an", "in", "for", "of", "to", "and", "or", "are", "can", "how", "any", "with", "on"}
+
+    clean = query.lower().replace("?", " ").replace(",", " ").replace(".", " ")
+    words = [w for w in clean.split() if w not in stopwords]
+
+    if len(words) == 0:
+        return 0.0
+
+    text_lower = text.lower()
+    matches = sum(1 for w in words if w in text_lower)
+
+    return matches / len(words)
+
+
+def retrieve_hybrid(query, k=3, alpha=0.6):
+    col = get_or_create_vector_store()
+    data = col.get(include=["embeddings", "documents", "metadatas"])
+
+    ef = DefaultEmbeddingFunction()
+    query_vec = ef([query])[0]
+
+    scored = []
+
+    for i in range(len(data["documents"])):
+        vec_score = cos_similarity(query_vec, data["embeddings"][i])
+        kw_score = keyword_score(query, data["documents"][i])
+
+        final_score = alpha * vec_score + (1 - alpha) * kw_score
+
+        scored.append({
+            "score": final_score,
+            "source": data["metadatas"][i]["source"],
+            "text": data["documents"][i]
+        })
+
+    scored.sort(key=lambda x: x["score"], reverse=True)
+
+    return scored[:k]
     
 if __name__ == "__main__":
-    results = retrieve_top_k("What is the curfew timing for Block A hostel?", k=3)
-    for rank, item in enumerate(results, start=1):
-        print(f"#{rank} | score={item['score']:.4f} | source={item['source']}")
-        print(item["text"][:120].replace("\n", " ") + "...\n")
+    q = "What is the replacement fine for blowing an STM32 or FPGA board?"
+    print("Vector only @1:", retrieve_top_k(q, k=1)[0]["source"])
+    print("Hybrid @1:     ", retrieve_hybrid(q, k=1)[0]["source"])
