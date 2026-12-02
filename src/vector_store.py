@@ -10,7 +10,13 @@ def get_or_create_vector_store():
     client = chromadb.PersistentClient(path=DB_DIR)
     collection = client.get_or_create_collection(name=COLLECTION_NAME)
     return collection
-
+def extract_metadata(source: str) -> dict:
+    if "2022" in source:
+        return {"source": source, "year": 2022, "is_latest": False}
+    elif "2023" in source:
+        return {"source": source, "year": 2023, "is_latest": True}
+    else:
+        return {"source": source, "year": 2024, "is_latest": True}
 def ingest_corpus(corpus_dir: str, chunk_size: int = 400, overlap: int = 80):
     """Chunks all documents in corpus_dir and rebuilds the vector store."""
     client = chromadb.PersistentClient(path=DB_DIR)
@@ -22,7 +28,7 @@ def ingest_corpus(corpus_dir: str, chunk_size: int = 400, overlap: int = 80):
     chunks = chunk_corpus(corpus_dir, chunk_size=chunk_size, overlap=overlap)
     ids = [c["id"] for c in chunks]
     documents = [c["text"] for c in chunks]
-    metadatas = [{"source": c["source"]} for c in chunks]
+    metadatas = [extract_metadata(c["source"]) for c in chunks]
     collection.add(ids=ids, documents=documents, metadatas=metadatas)
     print(f"Success! {collection.count()} chunks are now indexed in '{COLLECTION_NAME}'.")
 if __name__ == "__main__":

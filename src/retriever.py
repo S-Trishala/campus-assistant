@@ -40,7 +40,7 @@ def keyword_score(query, text):
     return matches / len(words)
 
 
-def retrieve_hybrid(query, k=3, alpha=0.6):
+def retrieve_hybrid(query, k=3, alpha=0.6, year_filter=None):
     col = get_or_create_vector_store()
     data = col.get(include=["embeddings", "documents", "metadatas"])
 
@@ -50,6 +50,8 @@ def retrieve_hybrid(query, k=3, alpha=0.6):
     scored = []
 
     for i in range(len(data["documents"])):
+        if year_filter is not None and data["metadatas"][i]["year"] != year_filter:
+            continue
         vec_score = cos_similarity(query_vec, data["embeddings"][i])
         kw_score = keyword_score(query, data["documents"][i])
 
@@ -66,6 +68,6 @@ def retrieve_hybrid(query, k=3, alpha=0.6):
     return scored[:k]
     
 if __name__ == "__main__":
-    q = "What is the replacement fine for blowing an STM32 or FPGA board?"
-    print("Vector only @1:", retrieve_top_k(q, k=1)[0]["source"])
-    print("Hybrid @1:     ", retrieve_hybrid(q, k=1)[0]["source"])
+    q5 = "What is the attendance threshold below which a student is detained without appeal under the 2024 rules?"
+    print("No filter @1:", retrieve_hybrid(q5, k=1)[0]["source"])
+    print("Year=2024 @1:", retrieve_hybrid(q5, k=1, year_filter=2024)[0]["source"])
