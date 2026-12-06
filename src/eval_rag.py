@@ -2,7 +2,8 @@ import json
 import os
 import time
 from src.rag import ans_q, client
-from src.retriever import retrieve_top_k
+from src.retriever import retrieve_top_k, retrieve_hybrid
+from src.retriever import retrieve_reranked
 
 
 def grade_answer(question, expected, predicted):
@@ -56,11 +57,11 @@ def eval_answers(k=3, limit=12):
     print(f"Answer Accuracy @{k}: {correct}/{limit} ({accuracy:.1f}%)")
 with open(os.path.join("data", "ground_truth.json"), "r", encoding="utf-8") as f:
     GROUND_TRUTH = json.load(f)
-def eval_retrieval(k: int = 3):
+def eval_retrieval(k: int = 3, fn=retrieve_top_k):
     hits = 0
     misses = []
     for item in GROUND_TRUTH:
-       results = retrieve_top_k(item["question"], k=k)
+       results = fn(item["question"], k=k)
        retrieved_sources = [r["source"] for r in results]
        if item["source_doc"] in retrieved_sources:
           hits+=1
@@ -71,6 +72,10 @@ def eval_retrieval(k: int = 3):
         print(miss)
 
 if __name__ == "__main__":
-    eval_retrieval(k=1)
-    eval_retrieval(k=3)
+    print("--- Vector Only ---")
+    eval_retrieval(k=1, fn=retrieve_top_k)
+    print("--- Hybrid Search ---")
+    eval_retrieval(k=1, fn=retrieve_hybrid)
+    print("--- Hybrid + Rerank ---")
+    eval_retrieval(k=1, fn=retrieve_reranked)
     eval_answers(k=3, limit=12)

@@ -1,11 +1,11 @@
 from dotenv import load_dotenv
 from google import genai
-from src.retriever import retrieve_top_k
+from src.retriever import retrieve_reranked
 
 load_dotenv()  # Reads GEMINI_API_KEY from your .env file
 client = genai.Client()
 def ans_q (query ,k=3):
-    chunks=retrieve_top_k(query,k=k)
+    chunks=retrieve_reranked(query,k=k)
     context=""
     for item in (chunks):
         context+="[Source: " + item["source"] + "]\n" + item["text"] + "\n\n"
