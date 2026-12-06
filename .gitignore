@@ -4,3 +4,5 @@ __pycache__/
 *.pyc
 .DS_Store
 data/chroma_db/
+data/agent_logs.jsonl
+data/campus.db
