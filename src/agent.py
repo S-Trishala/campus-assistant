@@ -192,7 +192,7 @@ def run_agent(user_message: str, user_id: str = "GUEST", max_steps: int = 5) -> 
     return f"Stopped: reached max step limit ({max_steps})."
 
 
-iif __name__ == "__main__":
+if __name__ == "__main__":
 
     cr_msg = "Prof Metha is absent on Monday 09:00-10:00 for CCE-202 due to fever. Mark the absence and list free rooms with >= 40 seats then."
 
