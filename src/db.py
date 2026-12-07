@@ -50,7 +50,17 @@ def init_db():
             reported_by TEXT NOT NULL
         )
     """)
-
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS room_bookings (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            day TEXT NOT NULL,
+            slot TEXT NOT NULL,
+            room_id TEXT NOT NULL,
+            section TEXT NOT NULL,
+            booked_by TEXT NOT NULL,
+            UNIQUE(day, slot, room_id)
+        )
+    """)
     conn.commit()
     conn.close()
 

@@ -1,10 +1,14 @@
 
 import json
 from dotenv import load_dotenv
+from src.retriever import retrieve_reranked
+
+def ask_rulebook(query: str) -> list[dict]:
+    return [{"source": c["source"], "text": c["text"]} for c in retrieve_reranked(query, k=3)]
 from google import genai
 import os
 from datetime import datetime
-from src.tools import get_timetable, find_free_rooms, report_absence
+from src.tools import get_timetable, find_free_rooms, report_absence, book_room
 ALLOWED_CR_IDS = {"CR_101", "CR_102"}
 load_dotenv()
 raw_crs = os.getenv("ALLOWED_CR_IDS", "")
@@ -93,12 +97,61 @@ TOOLS = [
             "required": ["day", "slot", "faculty", "course_code", "reason", "reported_by"],
         },
     },
+    #tool 4
+    {
+    "type": "function",
+    "name": "ask_rulebook",
+    "description": "Answer questions about SIT college rules, attendance, hostels, exams, fees, library, or syllabus from the official rulebooks.",
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "query": {
+                "type": "string"
+            }
+        },
+        "required": ["query"]
+    },
+},
+
+    # Tool 5: Book a room
+    {
+        "type": "function",
+        "name": "book_room",
+        "description": "Reserve a free room for a section in a given weekday and slot.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "day": {
+                    "type": "string",
+                    "enum": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
+                },
+                "slot": {
+                    "type": "string",
+                    "enum": ["09:00-10:00", "10:00-11:00", "11:15-12:15", "02:00-03:00"]
+                },
+                "room_id": {
+                    "type": "string"
+                },
+                "section": {
+                    "type": "string",
+                    "enum": ["CCE-A", "CCE-B"]
+                },
+                "booked_by": {
+                    "type": "string"
+                }
+            },
+            "required": ["day", "slot", "room_id", "section", "booked_by"]
+        }
+    }
+
 ]
 
 TOOL_MAP = {
     "get_timetable": get_timetable,
     "find_free_rooms": find_free_rooms,
     "report_absence": report_absence,
+    "ask_rulebook": ask_rulebook,
+    "book_room": book_room
 }
 def log_tool_call(user_id: str, step: int, tool: str, args: dict, result):
     entry = {
@@ -129,17 +182,20 @@ def run_agent(user_message: str, user_id: str = "GUEST", max_steps: int = 5) -> 
         "You are the SIT Class Change Assistant. "
         "Always use tools for live schedules, free rooms, or absences. "
         "Never invent room IDs or classes."
+        "Always cite [Source: filename] when answering from ask_rulebook."
     )
 
     for step_num in range(1, max_steps + 1):
-
-        interaction = client.interactions.create(
-            model="gemini-3.5-flash-lite",
-            store=False,
-            system_instruction=system_instruction,
-            input=history,
-            tools=TOOLS,
-        )
+        try:
+            interaction = client.interactions.create(
+                model="gemini-3.5-flash-lite", store=False,
+                system_instruction=system_instruction, input=history, tools=TOOLS,
+            )
+        except Exception:
+            interaction = genai.Client().interactions.create(
+                model="gemini-3.5-flash-lite", store=False,
+                system_instruction=system_instruction, input=history, tools=TOOLS,
+            )
 
         for s in interaction.steps:
             history.append(s.model_dump())

@@ -64,6 +64,7 @@ def match_faculty(name: str) -> str:
 
 
 
+
 def find_free_rooms(day: str, slot: str, min_capacity: int = 0) -> list[dict]:
 
     if day.strip().capitalize() not in VALID_DAYS:
@@ -82,18 +83,28 @@ def find_free_rooms(day: str, slot: str, min_capacity: int = 0) -> list[dict]:
     cur.execute("""
         SELECT r.room_id, r.building, r.capacity, r.room_type
         FROM rooms r
+
         LEFT JOIN timetable t
         ON r.room_id = t.room_id
         AND LOWER(t.day) = LOWER(?)
         AND t.slot = ?
+
         LEFT JOIN absences a
         ON LOWER(t.day) = LOWER(a.day)
         AND t.slot = a.slot
         AND LOWER(t.faculty) = LOWER(a.faculty)
+
+        LEFT JOIN room_bookings b
+        ON r.room_id = b.room_id
+        AND LOWER(b.day) = LOWER(?)
+        AND b.slot = ?
+
         WHERE (t.room_id IS NULL OR a.id IS NOT NULL)
+        AND b.id IS NULL
         AND r.capacity >= ?
+
         ORDER BY r.capacity DESC
-    """, (day, slot, min_capacity))
+    """, (day, slot, day, slot, min_capacity))
 
     rows = cur.fetchall()
 
@@ -115,8 +126,6 @@ def find_free_rooms(day: str, slot: str, min_capacity: int = 0) -> list[dict]:
             )
 
     return free_rooms
-
-
 
 def report_absence(day: str, slot: str, faculty: str, course_code: str, reason: str, reported_by: str) -> dict:
 
@@ -171,14 +180,66 @@ def report_absence(day: str, slot: str, faculty: str, course_code: str, reason: 
         "slot": slot
     }
 
+def book_room(day: str, slot: str, room_id: str, section: str, booked_by: str) -> dict:
+
+    # Validate day, slot and section
+    if day.strip().capitalize() not in VALID_DAYS:
+        raise ValueError(f"Invalid day: {day}")
+
+    if slot.strip() not in VALID_SLOTS:
+        raise ValueError(f"Invalid slot: {slot}")
+
+    if section.strip().upper() not in VALID_SECTIONS:
+        raise ValueError(f"Invalid section: {section}")
+
+    # Normalize values
+    day = day.strip().capitalize()
+    slot = slot.strip()
+    room_id = room_id.strip().upper()
+    section = section.strip().upper()
+
+    # Check whether room is free
+    free_ids = [r["room_id"] for r in find_free_rooms(day, slot)]
+
+    if room_id not in free_ids:
+        return {
+            "status": "unavailable",
+            "message": f"{room_id} is not free on {day} {slot}."
+        }
+
+    conn = get_conn()
+    cur = conn.cursor()
+
+    try:
+        cur.execute("""
+            INSERT INTO room_bookings
+            (day, slot, room_id, section, booked_by)
+            VALUES (?, ?, ?, ?, ?)
+        """, (day, slot, room_id, section, booked_by))
+
+        conn.commit()
+
+        return {
+            "status": "booked",
+            "room_id": room_id,
+            "day": day,
+            "slot": slot,
+            "section": section
+        }
+
+    except sqlite3.IntegrityError:
+        return {
+            "status": "already_booked",
+            "room_id": room_id
+        }
+
+    finally:
+        conn.close()
+
 
 
 
 
 if __name__ == "__main__":
-    print("Fuzzy match 'Prof Metha':", match_faculty("Prof Metha"))
-    print("Fuzzy match 'rao':", match_faculty("rao"))
-    try:
-        match_faculty("Prof. Ghost")
-    except ValueError as e:
-        print("Blocked fake faculty:", e)
+    print(book_room("Monday", "09:00-10:00", "LH-201", "CCE-A", "FACULTY_1"))
+    print("Free >=40 now:", [r["room_id"] for r in find_free_rooms("Monday", "09:00-10:00", min_capacity=40)])
